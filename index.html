@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!-- Official YouTube Playables SDK v1 MUST be the very first script in <head>; never overwrite window.ytgame -->
+    <script src="https://www.youtube.com/game_api/v1"></script>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Pixel Nova Survivor</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%20shape-rendering%3D%27crispEdges%27%3E%3Crect%20width%3D%2716%27%20height%3D%2716%27%20rx%3D%273%27%20fill%3D%27%23090d22%27%2F%3E%3Crect%20x%3D%277%27%20y%3D%271%27%20width%3D%272%27%20height%3D%2712%27%20fill%3D%27%2338bdf8%27%2F%3E%3Crect%20x%3D%275%27%20y%3D%275%27%20width%3D%276%27%20height%3D%276%27%20fill%3D%27%233869d4%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%274%27%20width%3D%274%27%20height%3D%273%27%20fill%3D%27%23e0f2fe%27%2F%3E%3Crect%20x%3D%272%27%20y%3D%278%27%20width%3D%273%27%20height%3D%274%27%20fill%3D%27%23f43f8e%27%2F%3E%3Crect%20x%3D%2711%27%20y%3D%278%27%20width%3D%273%27%20height%3D%274%27%20fill%3D%27%23f43f8e%27%2F%3E%3Crect%20x%3D%276%27%20y%3D%2713%27%20width%3D%271%27%20height%3D%272%27%20fill%3D%27%23fde047%27%2F%3E%3Crect%20x%3D%279%27%20y%3D%2713%27%20width%3D%271%27%20height%3D%272%27%20fill%3D%27%23fde047%27%2F%3E%3C%2Fsvg%3E"
+    />
+    <script type="module" crossorigin src="./assets/index-BmX3epcI.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DfuuV9k4.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="Pixel Nova Survivor arena"></canvas>
+
+      <div id="hud-root" data-layout="landscape">
+        <!-- Unified Responsive Top HUD (zero duplicate testids, zero overflow at 1280x720 & 390x844) -->
+        <header class="hud-top" aria-label="Game status and controls">
+          <div class="hud-main-bar">
+            <div class="hud-brand-group">
+              <span class="brand-pip" aria-hidden="true"></span>
+              <span class="brand-name">PIXEL NOVA</span>
+            </div>
+
+            <div class="hud-stats-grid">
+              <div class="stat-pill">
+                <span class="stat-label">SCORE</span>
+                <strong class="stat-val" id="hud-score" data-testid="score">0</strong>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">BEST</span>
+                <strong class="stat-val stat-val--gold" id="hud-best" data-testid="best-score">0</strong>
+              </div>
+              <div class="stat-pill stat-pill--time">
+                <span class="stat-label" id="hud-wave" data-testid="wave">W1</span>
+                <strong class="stat-val stat-val--cyan" id="hud-timer" data-testid="timer">00:00</strong>
+              </div>
+            </div>
+
+            <div class="hud-vitals">
+              <div class="vital-box">
+                <div class="vital-head">
+                  <span class="vital-tag vital-tag--hp">HP</span>
+                  <span class="vital-num" id="hud-hp-text" data-testid="hp-value">100/100</span>
+                </div>
+                <div class="pixel-bar">
+                  <div class="pixel-bar__fill pixel-bar__fill--hp" id="hud-hp-fill" style="width: 100%"></div>
+                </div>
+              </div>
+              <div class="vital-box">
+                <div class="vital-head">
+                  <span class="vital-tag vital-tag--xp" id="hud-level" data-testid="level-value">LV 1</span>
+                  <span class="vital-num" id="hud-xp-text">0/35</span>
+                </div>
+                <div class="pixel-bar">
+                  <div class="pixel-bar__fill pixel-bar__fill--xp" id="hud-xp-fill" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hud-controls">
+              <span class="audio-badge" id="hud-audio-status" data-testid="audio-status">SFX ON</span>
+              <button
+                type="button"
+                class="ctrl-btn"
+                id="btn-bgm"
+                data-testid="bgm-btn"
+                aria-label="Toggle retro background music"
+              >
+                BGM OFF
+              </button>
+              <button
+                type="button"
+                class="ctrl-btn ctrl-btn--icon"
+                id="btn-pause"
+                data-testid="pause-btn"
+                aria-label="Pause game"
+              >
+                ❚❚
+              </button>
+            </div>
+          </div>
+
+          <!-- Boss HP Bar (shown dynamically in normal flow below HUD; zero overlap) -->
+          <div id="hud-boss-bar" class="boss-bar" hidden>
+            <div class="boss-bar__head">
+              <span class="boss-bar__name" id="hud-boss-name">DREADNOUGHT NOVA</span>
+              <span class="boss-bar__hp" id="hud-boss-hp">0/0</span>
+            </div>
+            <div class="pixel-bar pixel-bar--boss">
+              <div class="pixel-bar__fill pixel-bar__fill--boss" id="hud-boss-fill" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <!-- Wave / Event Callout Banner (in normal flow below HUD; zero overlap) -->
+          <div id="hud-banner" class="wave-banner" aria-live="polite" hidden></div>
+        </header>
+
+        <!-- Compact Bottom Weapon Dock -->
+        <footer class="hud-bottom" aria-label="Active weapons">
+          <div class="weapon-dock">
+            <div class="weapon-slot">
+              <img class="weapon-icon" id="w-icon-plasma" alt="Plasma Blaster" />
+              <div class="weapon-meta">
+                <span class="weapon-name">PLASMA</span>
+                <span class="weapon-lv" id="w-lv-plasma">Lv1</span>
+              </div>
+              <div class="weapon-cd"><div class="weapon-cd__fill weapon-cd__fill--cyan" id="w-cd-plasma"></div></div>
+            </div>
+            <div class="weapon-slot">
+              <img class="weapon-icon" id="w-icon-orbit" alt="Orbit Blades" />
+              <div class="weapon-meta">
+                <span class="weapon-name">ORBITS</span>
+                <span class="weapon-lv" id="w-lv-orbit">Lv1</span>
+              </div>
+              <div class="weapon-cd"><div class="weapon-cd__fill weapon-cd__fill--magenta" id="w-cd-orbit"></div></div>
+            </div>
+            <div class="weapon-slot">
+              <img class="weapon-icon" id="w-icon-nova" alt="Nova Pulse" />
+              <div class="weapon-meta">
+                <span class="weapon-name">NOVA</span>
+                <span class="weapon-lv" id="w-lv-nova">Lv1</span>
+              </div>
+              <div class="weapon-cd"><div class="weapon-cd__fill weapon-cd__fill--orange" id="w-cd-nova"></div></div>
+            </div>
+            <div class="weapon-slot">
+              <img class="weapon-icon" id="w-icon-chain" alt="Chain Arc" />
+              <div class="weapon-meta">
+                <span class="weapon-name">ARC</span>
+                <span class="weapon-lv" id="w-lv-chain">Lv1</span>
+              </div>
+              <div class="weapon-cd"><div class="weapon-cd__fill weapon-cd__fill--gold" id="w-cd-chain"></div></div>
+            </div>
+          </div>
+        </footer>
+
+        <!-- Title / Start Overlay -->
+        <section id="overlay-title" class="modal-backdrop is-open" data-testid="title-overlay">
+          <div class="modal-card modal-card--title">
+            <div class="modal-kicker">NEO-RETRO SPACE SURVIVOR</div>
+            <h1 class="modal-title">PIXEL NOVA <span>SURVIVOR</span></h1>
+            <p class="modal-desc">
+              Pilot your cyber-interceptor through relentless drone swarms. Weapons auto-fire—dodge,
+              collect glowing XP gems, and forge an unstoppable supernova build!
+            </p>
+            <div class="title-best-pill">
+              <span>BEST SCORE</span>
+              <strong id="title-best-value">0</strong>
+            </div>
+            <button type="button" id="btn-play" class="cta-btn" data-testid="play-btn">
+              LAUNCH MISSION
+            </button>
+            <div class="modal-foot-hint">WASD / Arrows or Drag Anywhere • Space / Enter to Start</div>
+          </div>
+        </section>
+
+        <!-- Level Up — Pick 1 of 3 Upgrades Overlay -->
+        <section id="overlay-levelup" class="modal-backdrop" data-testid="levelup-overlay">
+          <div class="modal-card modal-card--levelup">
+            <div class="modal-kicker modal-kicker--gold">SYSTEM OVERDRIVE</div>
+            <h2 class="modal-title modal-title--sm">
+              LEVEL UP! <span id="levelup-badge">LV 2</span>
+            </h2>
+            <p class="modal-desc modal-desc--compact">Pick 1 of 3 upgrades (Click / Tap or press 1, 2, 3)</p>
+            <div id="upgrade-grid" class="upgrade-grid"></div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section id="overlay-pause" class="modal-backdrop" data-testid="pause-overlay">
+          <div class="modal-card modal-card--compact">
+            <div class="modal-kicker" id="pause-kicker">PAUSED</div>
+            <h2 class="modal-title modal-title--sm" id="pause-title">SYSTEM <span>HOLD</span></h2>
+            <p id="pause-subtext" class="modal-desc">Simulation paused — thrusters locked</p>
+            <div class="modal-actions" id="pause-actions">
+              <button type="button" id="btn-resume" class="cta-btn" data-testid="resume-btn">
+                RESUME
+              </button>
+              <button
+                type="button"
+                id="btn-pause-restart"
+                class="secondary-btn"
+                data-testid="pause-restart-btn"
+              >
+                RESTART
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game Over Overlay -->
+        <section id="overlay-gameover" class="modal-backdrop" data-testid="gameover-overlay">
+          <div class="modal-card modal-card--compact">
+            <div class="modal-kicker modal-kicker--danger" id="gameover-kicker">HULL BREACHED</div>
+            <h2 class="modal-title modal-title--sm">GAME <span>OVER</span></h2>
+            <div id="gameover-newbest" class="newbest-badge" hidden>NEW HIGH SCORE!</div>
+            <div class="gameover-stats">
+              <div class="go-stat">
+                <span>SCORE</span>
+                <strong id="final-score">0</strong>
+              </div>
+              <div class="go-stat">
+                <span>BEST</span>
+                <strong id="final-best" class="text-gold">0</strong>
+              </div>
+              <div class="go-stat">
+                <span>TIME</span>
+                <strong id="final-time" class="text-cyan">00:00</strong>
+              </div>
+              <div class="go-stat">
+                <span>KILLS</span>
+                <strong id="final-kills">0</strong>
+              </div>
+            </div>
+            <button type="button" id="btn-replay" class="cta-btn" data-testid="replay-btn">
+              PLAY AGAIN
+            </button>
+            <div class="modal-foot-hint">Press Space or Enter to relaunch</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+  </body>
+</html>
